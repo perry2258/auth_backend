@@ -1,0 +1,104 @@
+// 全局样式
+@import './variables.scss';
+@import './reset.scss';
+@import './common.scss';
+
+// Element Plus 样式覆盖
+.el-menu {
+  border: none !important;
+}
+
+.el-menu-item, .el-submenu__title {
+  height: 48px !important;
+  line-height: 48px !important;
+}
+
+// 自定义滚动条
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+// 页面动画
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s;
+}
+
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+// 表格样式
+.custom-table {
+  .el-table__header th {
+    background-color: #fafafa;
+    font-weight: 600;
+  }
+  
+  .el-table__row:hover {
+    background-color: #f5f7fa;
+  }
+}
+
+// 表单样式
+.form-container {
+  .el-form-item__label {
+    font-weight: 600;
+  }
+}
+
+// 按钮样式
+.btn-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+// 页面容器
+.page-container {
+  padding: 20px;
+  background-color: #f0f2f5;
+  min-height: calc(100vh - 60px);
+  
+  .page-header {
+    background: white;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+    
+    .page-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #262626;
+      margin: 0;
+    }
+    
+    .page-description {
+      color: #8c8c8c;
+      margin: 4px 0 0 0;
+      font-size: 14px;
+    }
+  }
+  
+  .page-content {
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+    overflow: hidden;
+  }
+}

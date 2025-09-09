@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.auth.mapper.UserMapper">
+
+    <!-- 用户结果映射 -->
+    <resultMap id="UserResultMap" type="com.auth.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="password" property="password"/>
+        <result column="salt" property="salt"/>
+        <result column="real_name" property="realName"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="last_login_ip" property="lastLoginIp"/>
+        <result column="is_admin" property="isAdmin"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 插入用户 -->
+    <insert id="insert" parameterType="com.auth.entity.User">
+        INSERT INTO sys_user (
+            id, username, email, phone, password, salt, real_name, avatar, 
+            status, is_admin, created_by, updated_by
+        ) VALUES (
+            #{id}, #{username}, #{email}, #{phone}, #{password}, #{salt}, #{realName}, #{avatar},
+            #{status}, #{isAdmin}, #{createdBy}, #{updatedBy}
+        )
+    </insert>
+
+    <!-- 根据ID删除用户 -->
+    <delete id="deleteById" parameterType="String">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新用户 -->
+    <update id="updateById" parameterType="com.auth.entity.User">
+        UPDATE sys_user SET
+            email = #{email},
+            phone = #{phone},
+            real_name = #{realName},
+            avatar = #{avatar},
+            status = #{status},
+            updated_by = #{updatedBy},
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID查询用户 -->
+    <select id="selectById" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+
+    <!-- 根据邮箱查询用户 -->
+    <select id="selectByEmail" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM sys_user WHERE email = #{email}
+    </select>
+
+    <!-- 根据手机号查询用户 -->
+    <select id="selectByPhone" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM sys_user WHERE phone = #{phone}
+    </select>
+
+    <!-- 分页查询用户列表 -->
+    <select id="selectPage" parameterType="com.auth.dto.request.UserQueryRequest" resultMap="UserResultMap">
+        SELECT u.* FROM sys_user u
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND u.email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="roleIds != null and roleIds.length > 0">
+                AND EXISTS (
+                    SELECT 1 FROM sys_user_role ur 
+                    WHERE ur.user_id = u.id 
+                    AND ur.role_id IN
+                    <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+                        #{roleId}
+                    </foreach>
+                )
+            </if>
+            <if test="createdTimeStart != null and createdTimeStart != ''">
+                AND u.created_time >= #{createdTimeStart}
+            </if>
+            <if test="createdTimeEnd != null and createdTimeEnd != ''">
+                AND u.created_time &lt;= #{createdTimeEnd}
+            </if>
+        </where>
+        ORDER BY 
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ${orderBy}
+            </when>
+            <otherwise>
+                u.created_time
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="orderDirection != null and orderDirection != ''">
+                ${orderDirection}
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 查询用户总数 -->
+    <select id="selectCount" parameterType="com.auth.dto.request.UserQueryRequest" resultType="Long">
+        SELECT COUNT(*) FROM sys_user u
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND u.email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="roleIds != null and roleIds.length > 0">
+                AND EXISTS (
+                    SELECT 1 FROM sys_user_role ur 
+                    WHERE ur.user_id = u.id 
+                    AND ur.role_id IN
+                    <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+                        #{roleId}
+                    </foreach>
+                )
+            </if>
+            <if test="createdTimeStart != null and createdTimeStart != ''">
+                AND u.created_time >= #{createdTimeStart}
+            </if>
+            <if test="createdTimeEnd != null and createdTimeEnd != ''">
+                AND u.created_time &lt;= #{createdTimeEnd}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据角色ID查询用户列表 -->
+    <select id="selectByRoleId" parameterType="String" resultMap="UserResultMap">
+        SELECT u.* FROM sys_user u
+        INNER JOIN sys_user_role ur ON u.id = ur.user_id
+        WHERE ur.role_id = #{roleId}
+        ORDER BY u.created_time DESC
+    </select>
+
+    <!-- 检查用户名是否存在 -->
+    <select id="checkUsernameExists" resultType="int">
+        SELECT COUNT(*) FROM sys_user 
+        WHERE username = #{username}
+        <if test="excludeId != null and excludeId != ''">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 检查邮箱是否存在 -->
+    <select id="checkEmailExists" resultType="int">
+        SELECT COUNT(*) FROM sys_user 
+        WHERE email = #{email}
+        <if test="excludeId != null and excludeId != ''">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 检查手机号是否存在 -->
+    <select id="checkPhoneExists" resultType="int">
+        SELECT COUNT(*) FROM sys_user 
+        WHERE phone = #{phone}
+        <if test="excludeId != null and excludeId != ''">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 更新用户状态 -->
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status}, updated_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 重置用户密码 -->
+    <update id="updatePassword">
+        UPDATE sys_user SET 
+            password = #{password}, 
+            salt = #{salt}, 
+            updated_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新最后登录信息 -->
+    <update id="updateLastLogin">
+        UPDATE sys_user SET 
+            last_login_time = #{loginTime}, 
+            last_login_ip = #{loginIp}, 
+            updated_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+</mapper>

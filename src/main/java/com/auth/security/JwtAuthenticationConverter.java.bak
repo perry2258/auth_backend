@@ -1,0 +1,72 @@
+package com.auth.security;
+
+import com.auth.service.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * JWT认证转换器
+ * 用于从JWT Token中提取用户权限信息
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+
+    private final UserService userService;
+
+    @Override
+    public AbstractAuthenticationToken convert(Jwt jwt) {
+        Collection<GrantedAuthority> authorities = extractAuthorities(jwt);
+        return new JwtAuthenticationToken(jwt, authorities);
+    }
+
+    /**
+     * 从JWT中提取权限信息
+     */
+    private Collection<GrantedAuthority> extractAuthorities(Jwt jwt) {
+        try {
+            // 从JWT中获取用户名
+            String username = jwt.getClaimAsString("preferred_username");
+            if (username == null) {
+                username = jwt.getClaimAsString("sub");
+            }
+            
+            if (username == null) {
+                log.warn("JWT中未找到用户名信息");
+                return List.of();
+            }
+
+            // 根据用户名查询用户
+            var user = userService.getUserByUsername(username);
+            if (user == null) {
+                log.warn("未找到用户：{}", username);
+                return List.of();
+            }
+
+            // 获取用户权限
+            Set<String> permissions = userService.getUserPermissions(user.getId());
+            
+            // 转换为Spring Security的权限对象
+            return permissions.stream()
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toList());
+                    
+        } catch (Exception e) {
+            log.error("提取JWT权限信息失败", e);
+            return List.of();
+        }
+    }
+}
