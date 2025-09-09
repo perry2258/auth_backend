@@ -16,7 +16,7 @@
         v-for="route in routes"
         :key="route.path"
         :item="route"
-        :base-path="route.path"
+        :base-path="''"
       />
     </el-menu>
   </div>
@@ -43,43 +43,69 @@ const activeMenu = computed(() => {
 
 // 可访问的路由
 const routes = computed(() => {
-  return router.getRoutes().filter(route => {
-    // 过滤掉不需要在菜单中显示的路由
-    if (route.meta?.hidden) return false
-    if (!route.meta?.title) return false
-    if (route.path === '/') return false
-    if (route.path.includes('/login')) return false
-    if (route.path.includes('/error')) return false
-    if (route.path.includes('/:')) return false
-    
-    // 检查权限
-    if (route.meta?.permissions) {
-      return userStore.hasAnyPermission(route.meta.permissions)
+  // 直接使用路由配置中的原始路由
+  const routerRoutes = router.options.routes
+  
+  // 过滤出需要在侧边栏显示的路由
+  const visibleRoutes = []
+  
+  routerRoutes.forEach(route => {
+    // 跳过不需要在侧边栏显示的路由
+    if (route.path === '/login' || 
+        route.path === '/403' || 
+        route.path === '/404' || 
+        route.path.includes('/:pathMatch') ||
+        route.meta?.hidden) {
+      return
     }
     
-    return true
-  }).map(route => {
-    // 处理子路由
-    const children = route.children?.filter(child => {
-      if (child.meta?.hidden) return false
-      if (!child.meta?.title) return false
+    // 处理有children的路由
+    if (route.children && route.children.length > 0) {
+      const validChildren = route.children.filter(child => {
+        if (child.meta?.hidden) return false
+        if (!child.meta?.title) return false
+        
+        // 检查权限
+        if (child.meta?.permissions) {
+          return userStore.hasAnyPermission(child.meta.permissions)
+        }
+        
+        return true
+      })
       
-      // 检查权限
-      if (child.meta?.permissions) {
-        return userStore.hasAnyPermission(child.meta.permissions)
+      // 检查父路由权限
+      if (route.meta?.permissions) {
+        const hasParentPermission = userStore.hasAnyPermission(route.meta.permissions)
+        if (!hasParentPermission) {
+          return
+        }
       }
       
-      return true
-    }) || []
-    
-    return {
-      ...route,
-      children
+      // 如果有有效的子路由
+      if (validChildren.length > 0) {
+        // 对于根路径，直接使用子路由
+        if (route.path === '/') {
+          validChildren.forEach(child => {
+            visibleRoutes.push({
+              ...child,
+              path: child.path === 'dashboard' ? '/' : `/${child.path}`
+            })
+          })
+        } else {
+          // 对于其他路径，保持父子结构
+          visibleRoutes.push({
+            ...route,
+            children: validChildren
+          })
+        }
+      }
+    } else if (route.meta?.title) {
+      // 单个路由项
+      visibleRoutes.push(route)
     }
-  }).filter(route => {
-    // 如果有子路由，显示父路由；如果没有子路由但自身有title，也显示
-    return route.children?.length > 0 || route.meta?.title
   })
+  
+  return visibleRoutes
 })
 </script>
 

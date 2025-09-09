@@ -8,9 +8,6 @@ import com.auth.dto.request.UserQueryRequest;
 import com.auth.dto.response.RoleVO;
 import com.auth.dto.response.UserVO;
 import com.auth.service.UserService;
-// import io.swagger.v3.oas.annotations.Operation;
-// import io.swagger.v3.oas.annotations.Parameter;
-// import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,14 +27,12 @@ import java.util.Set;
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 @Validated
-// @Tag(name = "用户管理", description = "用户管理相关接口")
 public class UserController {
 
     private final UserService userService;
 
     @GetMapping
     @PreAuthorize("hasAuthority('user:read')")
-    // //@Operation(summary = "分页查询用户列表", description = "根据条件分页查询用户列表")
     public Result<PageResult<UserVO>> getUsers(UserQueryRequest request) {
         try {
             PageResult<UserVO> result = userService.getUsers(request);
@@ -50,9 +45,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('user:read')")
-    //@Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
     public Result<UserVO> getUserById(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id) {
         try {
             UserVO user = userService.getUserById(id);
@@ -65,7 +58,6 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('user:create')")
-    //@Operation(summary = "创建用户", description = "创建新用户")
     public Result<UserVO> createUser(@Valid @RequestBody CreateUserRequest request) {
         try {
             UserVO user = userService.createUser(request);
@@ -78,9 +70,7 @@ public class UserController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('user:update')")
-    //@Operation(summary = "更新用户", description = "更新用户信息")
     public Result<UserVO> updateUser(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id,
             @Valid @RequestBody UpdateUserRequest request) {
         try {
@@ -94,9 +84,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('user:delete')")
-    //@Operation(summary = "删除用户", description = "根据用户ID删除用户")
     public Result<Void> deleteUser(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id) {
         try {
             userService.deleteUser(id);
@@ -109,11 +97,8 @@ public class UserController {
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAuthority('user:update-status')")
-    //@Operation(summary = "更新用户状态", description = "启用或禁用用户")
     public Result<Void> updateUserStatus(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id,
-            //@Parameter(description = "状态：1-启用，0-禁用", required = true)
             @RequestParam Integer status) {
         try {
             if (status == 1) {
@@ -132,9 +117,7 @@ public class UserController {
 
     @PostMapping("/{id}/reset-password")
     @PreAuthorize("hasAuthority('user:reset-password')")
-    //@Operation(summary = "重置用户密码", description = "重置用户密码为默认密码")
     public Result<Void> resetPassword(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id) {
         try {
             userService.resetPassword(id);
@@ -147,11 +130,8 @@ public class UserController {
 
     @PostMapping("/{id}/roles")
     @PreAuthorize("hasAuthority('user:assign-role')")
-    //@Operation(summary = "分配用户角色", description = "为用户分配角色")
     public Result<Void> assignRoles(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id,
-            //@Parameter(description = "角色ID列表", required = true)
             @RequestBody List<String> roleIds) {
         try {
             userService.assignRoles(id, roleIds);
@@ -164,9 +144,7 @@ public class UserController {
 
     @GetMapping("/{id}/roles")
     @PreAuthorize("hasAuthority('user:read')")
-    //@Operation(summary = "获取用户角色", description = "获取用户的角色列表")
     public Result<List<RoleVO>> getUserRoles(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id) {
         try {
             List<RoleVO> roles = userService.getUserRoles(id);
@@ -179,9 +157,7 @@ public class UserController {
 
     @GetMapping("/{id}/permissions")
     @PreAuthorize("hasAuthority('user:read')")
-    //@Operation(summary = "获取用户权限", description = "获取用户的权限集合")
     public Result<Set<String>> getUserPermissions(
-            //@Parameter(description = "用户ID", required = true)
             @PathVariable @NotBlank(message = "用户ID不能为空") String id) {
         try {
             Set<String> permissions = userService.getUserPermissions(id);
@@ -194,11 +170,8 @@ public class UserController {
 
     @GetMapping("/check-permission")
     @PreAuthorize("hasAuthority('user:read')")
-    //@Operation(summary = "检查用户权限", description = "检查用户是否拥有指定权限")
     public Result<Boolean> checkPermission(
-            //@Parameter(description = "用户ID", required = true)
             @RequestParam @NotBlank(message = "用户ID不能为空") String userId,
-            //@Parameter(description = "权限编码", required = true)
             @RequestParam @NotBlank(message = "权限编码不能为空") String permission) {
         try {
             boolean hasPermission = userService.hasPermission(userId, permission);

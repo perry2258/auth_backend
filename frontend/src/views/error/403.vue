@@ -33,13 +33,22 @@ const goHome = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 .error-content {
   text-align: center;
   color: white;
+  padding: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .error-code {
@@ -66,5 +75,11 @@ const goHome = () => {
   display: flex;
   justify-content: center;
   gap: 20px;
+}
+
+:deep(.el-button) {
+  border-radius: 25px;
+  padding: 12px 30px;
+  font-size: 14px;
 }
 </style>

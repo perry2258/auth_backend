@@ -31,7 +31,7 @@
         v-for="child in item.children"
         :key="child.path"
         :item="child"
-        :base-path="resolvePath + '/' + child.path"
+        :base-path="resolvePath"
         :is-nest="true"
       />
     </el-submenu>
@@ -68,8 +68,14 @@ const resolvePath = computed(() => {
     return props.item.path
   }
   
+  // 如果是绝对路径，直接返回
+  if (props.item.path.startsWith('/')) {
+    return props.item.path
+  }
+  
+  // 否则拼接路径
   if (props.basePath) {
-    return props.basePath + '/' + props.item.path
+    return `${props.basePath}/${props.item.path}`.replace(/\/+/g, '/')
   }
   
   return props.item.path

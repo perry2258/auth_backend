@@ -67,21 +67,28 @@ export const useUserStore = defineStore('user', {
     // 初始化用户信息
     async initUserInfo() {
       if (!this.token) {
+        console.log('无token，跳过初始化')
         return false
       }
 
       try {
+        console.log('初始化用户信息...')
         const response = await authApi.getCurrentUser()
-        if (response.success) {
+        if (response.code === 200 && response.data) {
+          console.log('用户信息获取成功:', response.data)
           this.setUserInfo(response.data)
           return true
         } else {
+          console.warn('获取用户信息失败:', response.message)
           this.logout()
           return false
         }
       } catch (error) {
         console.error('获取用户信息失败:', error)
-        this.logout()
+        // 如果是401错误，说明token已过期
+        if (error.response?.status === 401) {
+          this.logout()
+        }
         return false
       }
     },

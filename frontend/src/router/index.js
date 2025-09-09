@@ -118,7 +118,9 @@ const routes = [
     name: 'Forbidden',
     component: () => import('@/views/error/403.vue'),
     meta: {
-      title: '访问被拒绝'
+      title: '访问被拒绝',
+      hidden: true,
+      requiresAuth: false
     }
   },
   {
@@ -126,7 +128,9 @@ const routes = [
     name: 'NotFound',
     component: () => import('@/views/error/404.vue'),
     meta: {
-      title: '页面不存在'
+      title: '页面不存在',
+      hidden: true,
+      requiresAuth: false
     }
   },
   {

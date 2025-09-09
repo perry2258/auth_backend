@@ -77,6 +77,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { authApi } from '@/api'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -117,25 +118,32 @@ const handleLogin = async () => {
     
     loading.value = true
     
-    // 模拟登录过程 - 在实际项目中这里会调用认证API
-    // 这里直接生成一个模拟的JWT token
-    const mockToken = btoa(JSON.stringify({
+    // 调用真实的登录API
+    const response = await authApi.login({
       username: loginForm.username,
-      exp: Date.now() + 24 * 60 * 60 * 1000 // 24小时后过期
-    }))
+      password: loginForm.password
+    })
     
-    // 设置token并获取用户信息
-    const success = await userStore.login(mockToken)
-    
-    if (success) {
-      ElMessage.success('登录成功')
-      router.push('/')
+    if (response.code === 200 && response.data?.token) {
+      // 使用返回的token进行登录
+      const success = await userStore.login(response.data.token)
+      
+      if (success) {
+        ElMessage.success('登录成功')
+        router.push('/')
+      } else {
+        ElMessage.error('获取用户信息失败')
+      }
     } else {
-      ElMessage.error('登录失败，请检查用户名和密码')
+      ElMessage.error(response.message || '登录失败，请检查用户名和密码')
     }
   } catch (error) {
     console.error('登录失败:', error)
-    ElMessage.error('登录失败，请重试')
+    if (error.response?.status === 401) {
+      ElMessage.error('用户名或密码错误')
+    } else {
+      ElMessage.error('登录失败，请稍后重试')
+    }
   } finally {
     loading.value = false
   }

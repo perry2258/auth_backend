@@ -223,9 +223,11 @@ const loadUsers = async () => {
     }
     
     const response = await userApi.getUsers(params)
-    if (response.success) {
+    if (response.code === 200) {
       userList.value = response.data.records || []
       pagination.total = response.data.total || 0
+    } else {
+      ElMessage.error(response.message || '查询失败')
     }
   } catch (error) {
     console.error('加载用户列表失败:', error)
@@ -277,9 +279,13 @@ const handleToggleStatus = async (user) => {
       type: 'warning'
     })
     
-    await userApi.updateUserStatus(user.id, newStatus)
-    ElMessage.success(`${action}成功`)
-    loadUsers()
+    const response = await userApi.updateUserStatus(user.id, newStatus)
+    if (response.code === 200) {
+      ElMessage.success(`${action}成功`)
+      loadUsers()
+    } else {
+      ElMessage.error(response.message || `${action}失败`)
+    }
   } catch (error) {
     if (error !== 'cancel') {
       console.error(`${action}用户失败:`, error)
@@ -297,8 +303,12 @@ const handleResetPassword = async (user) => {
       { type: 'warning' }
     )
     
-    await userApi.resetPassword(user.id)
-    ElMessage.success('密码重置成功，默认密码为：123456')
+    const response = await userApi.resetPassword(user.id)
+    if (response.code === 200) {
+      ElMessage.success('密码重置成功，默认密码为：123456')
+    } else {
+      ElMessage.error(response.message || '重置密码失败')
+    }
   } catch (error) {
     if (error !== 'cancel') {
       console.error('重置密码失败:', error)
@@ -314,9 +324,13 @@ const handleDelete = async (user) => {
       type: 'error'
     })
     
-    await userApi.deleteUser(user.id)
-    ElMessage.success('删除成功')
-    loadUsers()
+    const response = await userApi.deleteUser(user.id)
+    if (response.code === 200) {
+      ElMessage.success('删除成功')
+      loadUsers()
+    } else {
+      ElMessage.error(response.message || '删除失败')
+    }
   } catch (error) {
     if (error !== 'cancel') {
       console.error('删除用户失败:', error)

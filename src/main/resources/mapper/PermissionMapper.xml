@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.auth.mapper.PermissionMapper">
+
+    <!-- 权限结果映射 -->
+    <resultMap id="PermissionResultMap" type="com.auth.entity.Permission">
+        <id column="id" property="id"/>
+        <result column="permission_code" property="permissionCode"/>
+        <result column="permission_name" property="permissionName"/>
+        <result column="permission_type" property="permissionType"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="path" property="path"/>
+        <result column="component" property="component"/>
+        <result column="icon" property="icon"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 插入权限 -->
+    <insert id="insert" parameterType="com.auth.entity.Permission">
+        INSERT INTO sys_permission (
+            id, permission_code, permission_name, permission_type, parent_id, 
+            path, component, icon, sort_order, description, status, created_by, updated_by
+        ) VALUES (
+            #{id}, #{permissionCode}, #{permissionName}, #{permissionType}, #{parentId},
+            #{path}, #{component}, #{icon}, #{sortOrder}, #{description}, #{status}, #{createdBy}, #{updatedBy}
+        )
+    </insert>
+
+    <!-- 根据ID删除权限 -->
+    <delete id="deleteById" parameterType="String">
+        DELETE FROM sys_permission WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新权限 -->
+    <update id="updateById" parameterType="com.auth.entity.Permission">
+        UPDATE sys_permission SET
+            permission_name = #{permissionName},
+            permission_type = #{permissionType},
+            parent_id = #{parentId},
+            path = #{path},
+            component = #{component},
+            icon = #{icon},
+            sort_order = #{sortOrder},
+            description = #{description},
+            status = #{status},
+            updated_by = #{updatedBy},
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID查询权限 -->
+    <select id="selectById" parameterType="String" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission WHERE id = #{id}
+    </select>
+
+    <!-- 根据权限编码查询权限 -->
+    <select id="selectByPermissionCode" parameterType="String" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission WHERE permission_code = #{permissionCode}
+    </select>
+
+    <!-- 查询所有权限 -->
+    <select id="selectAll" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission ORDER BY sort_order ASC, created_time DESC
+    </select>
+
+    <!-- 根据父ID查询子权限列表 -->
+    <select id="selectByParentId" parameterType="String" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission WHERE parent_id = #{parentId} ORDER BY sort_order ASC
+    </select>
+
+    <!-- 根据权限类型查询权限列表 -->
+    <select id="selectByType" parameterType="Integer" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission WHERE permission_type = #{permissionType} ORDER BY sort_order ASC
+    </select>
+
+    <!-- 根据状态查询权限列表 -->
+    <select id="selectByStatus" parameterType="Integer" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission WHERE status = #{status} ORDER BY sort_order ASC
+    </select>
+
+    <!-- 根据用户ID查询权限列表 -->
+    <select id="selectByUserId" parameterType="String" resultMap="PermissionResultMap">
+        SELECT DISTINCT p.* FROM sys_permission p
+        INNER JOIN sys_role_permission rp ON p.id = rp.permission_id
+        INNER JOIN sys_user_role ur ON rp.role_id = ur.role_id
+        WHERE ur.user_id = #{userId} AND p.status = 1
+        ORDER BY p.sort_order ASC
+    </select>
+
+    <!-- 根据角色ID查询权限列表 -->
+    <select id="selectByRoleId" parameterType="String" resultMap="PermissionResultMap">
+        SELECT p.* FROM sys_permission p
+        INNER JOIN sys_role_permission rp ON p.id = rp.permission_id
+        WHERE rp.role_id = #{roleId} AND p.status = 1
+        ORDER BY p.sort_order ASC
+    </select>
+
+    <!-- 根据用户ID查询权限编码列表 -->
+    <select id="selectPermissionCodesByUserId" parameterType="String" resultType="String">
+        SELECT DISTINCT p.permission_code FROM sys_permission p
+        INNER JOIN sys_role_permission rp ON p.id = rp.permission_id
+        INNER JOIN sys_user_role ur ON rp.role_id = ur.role_id
+        WHERE ur.user_id = #{userId} AND p.status = 1
+    </select>
+
+    <!-- 检查权限编码是否存在 -->
+    <select id="checkPermissionCodeExists" resultType="int">
+        SELECT COUNT(*) FROM sys_permission 
+        WHERE permission_code = #{permissionCode}
+        <if test="excludeId != null and excludeId != ''">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 查询权限树（根权限） -->
+    <select id="selectRootPermissions" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission 
+        WHERE parent_id IS NULL OR parent_id = ''
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- 查询权限及其子权限 -->
+    <select id="selectPermissionWithChildren" parameterType="String" resultMap="PermissionResultMap">
+        SELECT * FROM sys_permission 
+        WHERE parent_id = #{parentId}
+        ORDER BY sort_order ASC
+    </select>
+
+</mapper>

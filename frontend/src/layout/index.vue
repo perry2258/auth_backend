@@ -60,9 +60,10 @@ const appStore = useAppStore()
   
   .main-container {
     margin-left: 210px;
+    width: calc(100% - 210px);
     position: relative;
     height: 100%;
-    transition: margin-left 0.28s;
+    transition: margin-left 0.28s, width 0.28s;
     
     .navbar-container {
       height: 50px;
@@ -75,8 +76,12 @@ const appStore = useAppStore()
     .app-main {
       width: 100%;
       position: relative;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
       height: calc(100vh - 50px);
+      background-color: #f0f2f5;
+      padding: 0;
+      margin: 0;
     }
   }
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.auth.mapper.UserRoleMapper">
+
+    <!-- 插入用户角色关联 -->
+    <insert id="insert">
+        INSERT INTO sys_user_role (id, user_id, role_id, created_by) 
+        VALUES (#{id}, #{userId}, #{roleId}, #{createdBy})
+    </insert>
+
+    <!-- 批量插入用户角色关联 -->
+    <insert id="batchInsert">
+        INSERT INTO sys_user_role (id, user_id, role_id, created_by) VALUES
+        <foreach collection="roleIds" item="roleId" separator=",">
+            (REPLACE(UUID(), '-', ''), #{userId}, #{roleId}, #{createdBy})
+        </foreach>
+    </insert>
+
+    <!-- 根据用户ID删除关联 -->
+    <delete id="deleteByUserId" parameterType="String">
+        DELETE FROM sys_user_role WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 根据角色ID删除关联 -->
+    <delete id="deleteByRoleId" parameterType="String">
+        DELETE FROM sys_user_role WHERE role_id = #{roleId}
+    </delete>
+
+    <!-- 删除指定用户角色关联 -->
+    <delete id="deleteByUserIdAndRoleId">
+        DELETE FROM sys_user_role WHERE user_id = #{userId} AND role_id = #{roleId}
+    </delete>
+
+    <!-- 查询用户的角色ID列表 -->
+    <select id="selectRoleIdsByUserId" parameterType="String" resultType="String">
+        SELECT role_id FROM sys_user_role WHERE user_id = #{userId}
+    </select>
+
+    <!-- 查询角色的用户ID列表 -->
+    <select id="selectUserIdsByRoleId" parameterType="String" resultType="String">
+        SELECT user_id FROM sys_user_role WHERE role_id = #{roleId}
+    </select>
+
+    <!-- 检查用户角色关联是否存在 -->
+    <select id="checkExists" resultType="int">
+        SELECT COUNT(*) FROM sys_user_role WHERE user_id = #{userId} AND role_id = #{roleId}
+    </select>
+
+</mapper>

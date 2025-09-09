@@ -241,6 +241,15 @@ export const permissionApi = {
 
 // 认证API
 export const authApi = {
+  // 用户登录
+  login(data) {
+    return request({
+      url: '/auth/login',
+      method: 'post',
+      data
+    })
+  },
+  
   // 获取当前用户信息
   getCurrentUser() {
     return request({
@@ -262,6 +271,52 @@ export const authApi = {
     return request({
       url: '/auth/check-token',
       method: 'get'
+    })
+  }
+}
+
+// 资源API
+export const resourceApi = {
+  // 获取资源列表
+  getResources(params) {
+    return request({
+      url: '/resources',
+      method: 'get',
+      params
+    })
+  },
+  
+  // 获取资源详情
+  getResourceById(id) {
+    return request({
+      url: `/resources/${id}`,
+      method: 'get'
+    })
+  },
+  
+  // 创建资源
+  createResource(data) {
+    return request({
+      url: '/resources',
+      method: 'post',
+      data
+    })
+  },
+  
+  // 更新资源
+  updateResource(id, data) {
+    return request({
+      url: `/resources/${id}`,
+      method: 'put',
+      data
+    })
+  },
+  
+  // 删除资源
+  deleteResource(id) {
+    return request({
+      url: `/resources/${id}`,
+      method: 'delete'
     })
   }
 }

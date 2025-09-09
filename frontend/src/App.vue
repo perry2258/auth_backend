@@ -10,9 +10,12 @@ import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
 
-onMounted(() => {
+onMounted(async () => {
+  console.log('App组件已挂载')
+  console.log('当前token:', userStore.token)
   // 初始化用户信息
-  userStore.initUserInfo()
+  const success = await userStore.initUserInfo()
+  console.log('用户信息初始化结果:', success)
 })
 </script>
 

@@ -1,6 +1,6 @@
 # 权限管理系统
 
-基于Spring Boot后端和Vue.js前端的企业级身份认证与授权管理平台。
+基于Spring Boot后端和Vue.js前端的企业级身份认证与授权管理平台。使用Qodersheng构建，不完整，仅供学习参考。
 
 ## 项目概述
 

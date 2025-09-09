@@ -1,5 +1,6 @@
+-- Active: 1752477872757@@127.0.0.1@3306@auth_db
 -- 权限管理系统初始化数据
-USE auth_system;
+USE auth_db;
 
 -- 插入初始权限数据
 INSERT INTO sys_permission (id, permission_code, permission_name, permission_type, parent_id, path, component, icon, sort_order, status) VALUES

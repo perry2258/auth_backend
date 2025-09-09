@@ -24,7 +24,7 @@
             <el-avatar :size="32" :src="userStore.avatar">
               <el-icon><User /></el-icon>
             </el-avatar>
-            <span class="username">{{ userStore.realName || userStore.username }}</span>
+            <span class="username">系统管理员</span>
             <el-icon class="arrow-down"><ArrowDown /></el-icon>
           </div>
           <template #dropdown>

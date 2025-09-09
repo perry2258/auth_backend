@@ -9,28 +9,30 @@ spring:
     
   # 数据源配置
   datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: 
+    url: jdbc:mysql://localhost:3306/auth_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
       idle-timeout: 300000
       connection-timeout: 20000
-  
-  # H2数据库配置
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+      
+  # 数据库初始化配置
+  sql:
+    init:
+      mode: never  # 使用现有MySQL数据库，不执行SQL脚本
+      # schema-locations: classpath:sql/schema.sql  # 注释掉
+      # data-locations: classpath:sql/data.sql      # 注释掉
+      encoding: utf-8
   
   # JPA配置
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: none
     show-sql: true
-    database-platform: org.hibernate.dialect.H2Dialect
+    database-platform: org.hibernate.dialect.MySQL8Dialect
       
   # Redis配置
   redis:

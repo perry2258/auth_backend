@@ -3,8 +3,6 @@ package com.auth.controller;
 import com.auth.common.result.Result;
 import com.auth.dto.response.UserVO;
 import com.auth.service.UserService;
-// import io.swagger.v3.oas.annotations.Operation;
-// import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -21,13 +19,11 @@ import javax.servlet.http.HttpServletRequest;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-// @Tag(name = "认证管理", description = "用户认证相关接口")
 public class AuthController {
 
     private final UserService userService;
 
     @GetMapping("/user-info")
-    // //@Operation(summary = "获取当前用户信息", description = "获取当前登录用户的详细信息")
     public Result<UserVO> getCurrentUser() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -52,7 +48,6 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    // //@Operation(summary = "用户退出", description = "用户退出登录")
     public Result<Void> logout(HttpServletRequest request) {
         try {
             // 清除SecurityContext
@@ -66,7 +61,6 @@ public class AuthController {
     }
 
     @GetMapping("/check-token")
-    // //@Operation(summary = "检查Token有效性", description = "检查当前Token是否有效")
     public Result<Boolean> checkToken() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

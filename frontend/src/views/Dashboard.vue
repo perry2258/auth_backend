@@ -137,28 +137,45 @@ const formatDate = (dateStr) => {
 
 // 加载统计数据
 const loadStats = async () => {
-  // 模拟数据，实际项目中应该调用API
-  stats.value = {
-    userCount: 156,
-    roleCount: 8,
-    permissionCount: 32,
-    onlineCount: 12
+  try {
+    // 模拟数据，实际项目中应该调用API
+    stats.value = {
+      userCount: 156,
+      roleCount: 8,
+      permissionCount: 32,
+      onlineCount: 12
+    }
+    console.log('统计数据加载成功:', stats.value)
+  } catch (error) {
+    console.error('加载统计数据失败:', error)
   }
 }
 
 onMounted(() => {
+  console.log('Dashboard组件已挂载')
+  console.log('用户信息:', userStore.userInfo)
+  console.log('用户角色:', userStore.roles)
   loadStats()
 })
 </script>
 
 <style lang="scss" scoped>
 .dashboard {
-  padding: 20px;
-  background-color: #f0f2f5;
-  min-height: calc(100vh - 50px);
+  padding: 0;
+  background-color: transparent;
+  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 .page-container {
+  padding: 20px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  
   .page-header {
     background: white;
     padding: 20px;
@@ -175,9 +192,17 @@ onMounted(() => {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   margin-bottom: 30px;
+  
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .stat-card {
@@ -188,6 +213,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-height: 100px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
   
   .stat-icon {
     width: 48px;
@@ -248,8 +280,16 @@ onMounted(() => {
   
   .action-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
+    
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
   }
   
   .action-card {
@@ -338,14 +378,6 @@ onMounted(() => {
 @media (max-width: 768px) {
   .dashboard {
     padding: 10px;
-  }
-  
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .action-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
   
   .user-details {
